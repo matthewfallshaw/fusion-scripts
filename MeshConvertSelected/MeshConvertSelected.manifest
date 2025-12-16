@@ -1,0 +1,13 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "id": "MeshConvertSelected",
+    "author": "Matt Fallshaw",
+    "description": {
+        "": "Convert a selected mesh body to parametric BRep. Repairs using Wrap method, optionally generates face groups (Accurate, 0.1mm tolerance), and converts to parametric using Prismatic method. Useful for testing the conversion workflow on individual meshes."
+    },
+    "version": "0.1.0",
+    "runOnStartup": false,
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

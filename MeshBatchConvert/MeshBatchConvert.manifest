@@ -1,0 +1,13 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "id": "MeshBatchConvert",
+    "author": "Matt Fallshaw",
+    "description": {
+        "": "Batch convert all mesh bodies in a design to parametric BRep. Walks through component hierarchy, merges multiple meshes per component, repairs using Wrap method, optionally generates face groups (Accurate, 0.1mm tolerance), and converts to parametric using Prismatic method. Preserves component structure."
+    },
+    "version": "0.1.0",
+    "runOnStartup": false,
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}
