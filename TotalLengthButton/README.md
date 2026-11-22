@@ -4,10 +4,8 @@ A Fusion 360 add-in that calculates and displays the total length of selected sk
 
 ## Features
 
-- Sums the length of selected items in the Sketch environment
-- Works with lines, arcs, splines, and other sketch geometry
-- Displays results in a dialog box
-- Easy-to-use button interface in the Fusion 360 toolbar
+- Palette shows the total length of the selected sketch entities (lines, arcs, splines, circles), updating as the selection changes
+- Button sits beside Measure in the Inspect panel
 
 ## Installation
 
@@ -17,8 +15,7 @@ For installation instructions, see: https://tapnair.github.io/installation.html
 
 1. Open a sketch in Fusion 360
 2. Select the sketch entities you want to measure
-3. Click the Total Length button in the toolbar
-4. The total length will be displayed in a dialog
+3. Click Total Length in the Inspect panel; the palette keeps the total current as you change the selection
 
 ## Requirements
 

@@ -1,0 +1,13 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"addin",
+	"author":	"Matt Fallshaw",
+	"description":	{
+		"":	"Displays a palette that dynamically shows the total length of selected sketch objects (lines, arcs, splines, circles). The length updates in real-time as you select and deselect sketch elements."
+	},
+	"version":	"0.1",
+	"runOnStartup":	false,
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true,
+	"iconFilename":	"AddInIcon.svg"
+}

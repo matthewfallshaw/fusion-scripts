@@ -1,7 +1,7 @@
 [project]
-name = "totalLengthButton"
+name = "TotalLengthButton"
 version = "0.1.0"
-description = "Fusion 360 add-in that calculates and displays the total length of selected sketch entities"
+description = "Fusion 360 add-in that shows a live total length of selected sketch entities in a palette"
 requires-python = ">=3.8"
 dependencies = []
 

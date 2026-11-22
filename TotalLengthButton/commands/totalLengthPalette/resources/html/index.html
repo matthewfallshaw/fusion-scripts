@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Total Length</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .status {
+            font-size: 14px;
+            margin-bottom: 20px;
+            color: #666;
+        }
+        .result {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .length-value {
+            font-size: 26px;
+            color: #0078d7;
+        }
+        .info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">Total Length Calculator</div>
+        <div class="status" id="status-message">Initializing...</div>
+        <div class="result" id="length-result" style="display:none;">
+            Total Length: <span class="length-value" id="length-value">0</span>
+        </div>
+        <div class="info" id="info-message">
+            Select sketch objects (lines, arcs, circles, splines) to calculate their total length.
+        </div>
+    </div>
+
+    <script>
+        // Function to handle status updates from Fusion
+        function updateStatus(messageString) {
+            const messageData = JSON.parse(messageString);
+            document.getElementById("status-message").textContent = messageData.status;
+            
+            // Show/hide the length result based on whether we're in a sketch
+            if (messageData.inSketch) {
+                document.getElementById("length-result").style.display = "block";
+            } else {
+                document.getElementById("length-result").style.display = "none";
+            }
+        }
+
+        // Function to update length value
+        function updateLength(messageString) {
+            const messageData = JSON.parse(messageString);
+            document.getElementById("length-value").textContent = messageData.length;
+            document.getElementById("info-message").textContent = 
+                `Selected ${messageData.count} object(s)`;
+        }
+
+        // Send a message to Fusion indicating the HTML is loaded
+        function notifyHtmlLoaded() {
+            adsk.fusionSendData("htmlLoaded", JSON.stringify({
+                message: "HTML page is loaded and ready"
+            })).then((result) => {
+                console.log("HTML loaded notification result:", result);
+            });
+        }
+
+        // Call this function when the page loads
+        document.addEventListener("DOMContentLoaded", function() {
+            // Short timeout to ensure everything is fully initialized
+            setTimeout(notifyHtmlLoaded, 100);
+        });
+
+        // Communication handler with Fusion
+        window.fusionJavaScriptHandler = {
+            handle: function (action, data) {
+                try {
+                    if (action === "updateStatus") {
+                        updateStatus(data);
+                    } else if (action === "updateLength") {
+                        updateLength(data);
+                    } else {
+                        return `Unexpected command type: ${action}`;
+                    }
+                } catch (e) {
+                    console.log(e);
+                    console.log(`Exception caught with command: ${action}, data: ${data}`);
+                    return "ERROR: " + e.toString();
+                }
+                return "OK";
+            },
+        };
+    </script>
+</body>
+</html>

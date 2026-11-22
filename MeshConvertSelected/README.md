@@ -178,4 +178,4 @@ Created for personal use by Matt Fallshaw.
 See also:
 - [MeshBatchConvert](../MeshBatchConvert/) - Batch convert all mesh bodies in a design
 - [exportComponentsToSTEP](../exportComponentsToSTEP/) - Export components to STEP files
-- [totalLengthButton](../totalLengthButton/) - Calculate total length of sketch entities
+- [TotalLengthButton](../TotalLengthButton/) - Live total length of selected sketch entities
