@@ -25,9 +25,11 @@ The add-in works as follows:
 This add-in is written in Python and uses the Autodesk Fusion 360 API.
 """
 
+import json
 import os
 import sys
 import time
+from pathlib import Path
 from typing import Any, Callable, Dict, List, cast
 
 sys.path.append(os.path.abspath(
@@ -39,6 +41,50 @@ import adsk.core
 import adsk.fusion
 
 handlers: List[Any] = []
+
+# Settings file location
+SETTINGS_DIR = Path.home() / '.fusion360' / 'exportComponentsToSTEP'
+SETTINGS_FILE = SETTINGS_DIR / 'settings.json'
+
+
+def load_settings() -> Dict[str, Any]:
+    """Load persistent settings from file."""
+    if SETTINGS_FILE.exists():
+        try:
+            with open(SETTINGS_FILE, 'r') as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
+def save_settings(settings: Dict[str, Any]) -> None:
+    """Save persistent settings to file."""
+    try:
+        SETTINGS_DIR.mkdir(parents=True, exist_ok=True)
+        with open(SETTINGS_FILE, 'w') as f:
+            json.dump(settings, f, indent=2)
+    except Exception:
+        pass  # Silently fail if we can't save settings
+
+
+def get_last_directory() -> str:
+    """Get the last used directory, or default to Downloads."""
+    settings = load_settings()
+    last_dir = settings.get('last_directory')
+
+    # Verify the directory still exists
+    if last_dir and os.path.isdir(last_dir):
+        return last_dir
+
+    return os.path.expanduser("~") + "/Downloads"
+
+
+def save_last_directory(directory: str) -> None:
+    """Save the last used directory."""
+    settings = load_settings()
+    settings['last_directory'] = directory
+    save_settings(settings)
 
 
 def strip_version_from_name(name: str) -> str:
@@ -252,12 +298,13 @@ def export_with_collector(collector_fn: Callable[[adsk.fusion.Design], List[Dict
     # Create a folder dialog
     folderDialog = ui.createFolderDialog()
     folderDialog.title = dialog_title
-    folderDialog.initialDirectory = os.path.expanduser("~") + "/Downloads"
+    folderDialog.initialDirectory = get_last_directory()
     dialogResult = folderDialog.showDialog()
 
     try:
         if str(dialogResult) == str(adsk.core.DialogResults.DialogOK):
             directory = folderDialog.folder
+            save_last_directory(directory)
             exportMgr = design.exportManager
 
             export_start = time.time()
@@ -267,14 +314,13 @@ def export_with_collector(collector_fn: Callable[[adsk.fusion.Design], List[Dict
             export_time = time.time() - export_start
             textPalette.writeText(f"Export execution took {export_time:.3f}s")
 
+            # export_items has already shown any error modally; success is reported
+            # in the TEXT COMMANDS palette, which this command opened.
             if exported_count > 0:
-                ui.messageBox(
-                    f'{exported_count} items exported to {export_format} files successfully.'
+                textPalette.writeText(
+                    f'{exported_count} items exported to {export_format} in {directory}'
                 )
-            else:
-                ui.messageBox('No items were exported.')
-        else:
-            ui.messageBox('No directory selected.')
+        # A cancelled folder dialog needs no reply.
     except Exception as e:
         ui.messageBox('Failed:\n{}'.format(str(e)))
 
